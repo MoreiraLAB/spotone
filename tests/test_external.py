@@ -47,7 +47,7 @@ class ExternalTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="spotone external tests ")
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve()
         self.checkout = self.root / "iFeature checkout with spaces"
         self.checkout.mkdir()
         for name in ["iFeature.py", "iFeaturePseKRAAC.py"]:
@@ -70,7 +70,7 @@ class ExternalTests(unittest.TestCase):
         self.assertTrue(all(path.is_file() and path.stat().st_size > 0 for path in paths))
         calls = self.invocations()
         self.assertEqual([call["type"] for call in calls], ["AAC", "DPC", "type1"])
-        self.assertTrue(all(call["cwd"] == str(self.checkout) for call in calls))
+        self.assertTrue(all(Path(call["cwd"]).resolve() == self.checkout.resolve() for call in calls))
         self.assertEqual((calls[-1]["gap_lambda"], calls[-1]["raactype"]), ("5", "5"))
         self.assertIsNone(calls[0]["gap_lambda"])
         self.assertFalse(list(self.output.glob(".spotone-ifeature-*")))
